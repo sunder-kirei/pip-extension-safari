@@ -1,7 +1,24 @@
-browser.runtime.sendMessage({ greeting: "hello" }).then((response) => {
-    console.log("Received response: ", response);
-});
+const listener = async (event) => {
+  if (event.metaKey && event.key === ".") {
+    event.preventDefault();
+    event.stopPropagation();
 
-browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    console.log("Received request: ", request);
+    try {
+      const videos = document.querySelectorAll("video");
+      const pipElement = document.pictureInPictureElement;
+      if (pipElement) {
+        await document.exitPictureInPicture();
+      } else {
+        if (videos.length > 0) {
+          await videos[0].requestPictureInPicture();
+        }
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  }
+};
+
+document.addEventListener("keydown", async (event) => {
+  await listener(event);
 });
